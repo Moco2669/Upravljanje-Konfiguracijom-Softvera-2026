@@ -18,10 +18,12 @@ Replace both placeholder values in `.env`, then start the app:
 docker compose up --build -d
 ```
 
-Open http://localhost:8000/admin/login/ after startup. To create a local admin account:
+Open http://localhost:8000/login/ after startup.
+
+On first boot, `ensure_superadmin` creates the `superadmin` account and writes the generated password to **`secrets/superadmin_password.txt`** inside the `web` container (path also available as `SUPERADMIN_PASSWORD_FILE`). That account must change the password on first login before it can use the app. Only that superadmin can register other administrators.
 
 ```powershell
-docker compose exec web python manage.py createsuperuser
+docker compose exec web cat secrets/superadmin_password.txt
 ```
 
 To run tests:
@@ -41,10 +43,11 @@ pip install -r requirements.txt
 $env:UKS_TEST_DB = 'ON'
 $env:DJANGO_SECRET_KEY = 'choose-a-local-value'
 python manage.py migrate
+python manage.py ensure_superadmin
 python manage.py runserver
 ```
 
-Open http://127.0.0.1:8000/admin/login/.
+Open http://127.0.0.1:8000/login/. The generated superadmin password is in `secrets/superadmin_password.txt` (gitignored).
 
 ## Tests
 

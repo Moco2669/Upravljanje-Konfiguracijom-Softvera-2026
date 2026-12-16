@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Register administrator</title>
+</head>
+<body>
+  <h1>Register an administrator</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Create administrator</button>
+  </form>
+  <p><a href="{% url 'accounts:home' %}">Back</a></p>
+</body>
+</html>
