@@ -1,0 +1,108 @@
+@startuml UKS Docker Hub — class diagram
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+title Simplified Docker Hub (README FAQ scope)
+
+enum UserRole {
+  SUPERADMIN
+  ADMINISTRATOR
+  AUTHENTICATED
+}
+
+enum Visibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum BadgeKind {
+  DOCKER_OFFICIAL_IMAGE
+  VERIFIED_PUBLISHER
+  SPONSORED_OSS
+}
+
+enum LogLevel {
+  INFO
+  WARNING
+  ERROR
+}
+
+class User {
+  username : String
+  email : String
+  passwordHash : String
+  role : UserRole
+  mustChangePassword : Boolean
+  --
+  self-registers as AUTHENTICATED
+  SUPERADMIN created at Setup
+}
+
+class UserProfile {
+  displayName : String
+  bio : String
+}
+
+class Repository {
+  name : String
+  description : String
+  visibility : Visibility
+  isOfficial : Boolean
+  --
+  personal: "username/name"
+  official: "name" + Official badge
+}
+
+class Tag {
+  name : String
+  digest : String
+  pushedAt : DateTime
+  --
+  created by docker push (Harbor)
+}
+
+class Badge {
+  kind : BadgeKind
+}
+
+class Star {
+  createdAt : DateTime
+  --
+  bonus: user marks a public repo
+}
+
+class LogEntry {
+  timestamp : DateTime
+  level : LogLevel
+  message : String
+  --
+  files → Elasticsearch (Analytics)
+}
+
+User "1" -- "1" UserProfile : has
+User "1" *-- "0..*" Repository : owns (personal)
+User "0..*" -- "0..*" Badge : assigned by admin\n(Verified / Sponsored)
+Repository "1" *-- "0..*" Tag : contains
+Repository "0..1" -- "0..1" Badge : Official Image\n(when isOfficial)
+User "0..*" -- "0..*" Star
+Repository "0..*" -- "0..*" Star
+LogEntry ..> User : may reference actor
+
+note right of User
+  Anonymous users have no User row.
+  Only SUPERADMIN registers ADMINISTRATORs.
+  AUTHENTICATED users self-register.
+end note
+
+note right of Tag
+  Tags are not created in the UI.
+  docker push targets the self-hosted registry;
+  the app lists / filters / deletes via API.
+end note
+
+note bottom of Star
+  Bonus (first defense term only).
+  Shown on Explore and on the user profile.
+end note
+
+@enduml

@@ -2,6 +2,14 @@
 
 Simplified Docker Hub for the Software Configuration Management course. Work is tracked on GitHub with [GitFlow](https://www.atlassian.com/git/tutorials/comparing-workflows/gitflow-workflow).
 
+**Course FAQ (requirements):** [Najčešće postavljana pitanja](https://docs.google.com/document/d/1egPiedKRlKCJWpcY81x0RJaT0aKg8nT_pJ-VHI2Hwwc/edit?tab=t.0)
+
+## Class diagram
+
+The UML class diagram lives at [`docs/uml/class-diagram.puml`](docs/uml/class-diagram.puml) (PlantUML). Render it with any PlantUML viewer or [plantuml.com](https://www.plantuml.com/plantuml).
+
+Whenever a change adds, removes, or renames domain concepts (roles, repositories, tags, badges, stars, analytics logs, and similar), update that diagram in the **same pull request**. Do not leave the diagram stale until a later cleanup issue.
+
 ## Run with Docker
 
 Start Docker Desktop in Linux containers mode. From the repository root, on first setup:
@@ -72,5 +80,6 @@ We use GitFlow.
 - Open a pull request into `develop`. The test workflow has to pass before the merge. Put `Closes #<issue>` in the pull request body.
 - A bug reopens the original issue. Fix it on `bugfix-<name>`, cut from `develop`. Do not open a second issue for the same functionality.
 - Take an issue from the current milestone and assign it to yourself before starting.
+- Keep [`docs/uml/class-diagram.puml`](docs/uml/class-diagram.puml) in sync with domain model changes in the same pull request.
 
-Do not commit `.venv/`, `.env`, `db.sqlite3`, `__pycache__/`, or `.cursor/`.
+Do not commit `.venv/`, `.env`, `db.sqlite3`, `__pycache__/`, `secrets/`, or `.cursor/`.
