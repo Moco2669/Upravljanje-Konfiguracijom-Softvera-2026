@@ -48,6 +48,14 @@ services:
   redis:
     image: redis:7-alpine
 
+  # Writes docker/certs/localhost.{crt,key} when missing (gitignored).
+  certs:
+    image: alpine/openssl
+    volumes:
+      - ./docker/certs:/certs
+      - ./docker/generate-certs.sh:/generate-certs.sh:ro
+    entrypoint: ["/bin/sh", "/generate-certs.sh"]
+
   nginx:
     # 1.26 ships OpenSSL 3.0.x — avoids OpenSSL 3.5 post-quantum groups that
     # break Firefox on Windows (PR_END_OF_FILE_ERROR / connection reset).
@@ -59,6 +67,8 @@ services:
       - ./docker/certs:/etc/nginx/certs:ro
       - staticfiles:/app/staticfiles:ro
     depends_on:
+      certs:
+        condition: service_completed_successfully
       web:
         condition: service_healthy
 

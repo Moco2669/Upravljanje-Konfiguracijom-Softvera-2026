@@ -18,7 +18,7 @@ Replace both placeholder values in `.env`, then start the app:
 docker compose up --build -d
 ```
 
-Open **https://127.0.0.1:8000/login/** after startup. Firefox will warn about the self-signed certificate — choose Advanced → Accept the Risk and Continue. Local Compose speaks HTTPS only on that port (Firefox HTTPS-Only Mode resets plain `http://` URLs).
+On first `docker compose up`, the `certs` service creates a local self-signed keypair under `docker/certs/` (gitignored) from `docker/certs/openssl.cnf`. Open **https://127.0.0.1:8000/login/** after startup. Firefox will warn about that certificate — choose Advanced → Accept the Risk and Continue. Local Compose speaks HTTPS only on that port (Firefox HTTPS-Only Mode resets plain `http://` URLs).
 
 On first boot, `ensure_superadmin` creates the `superadmin` account and writes the generated password to **`secrets/superadmin_password.txt`** inside the `web` container (path also available as `SUPERADMIN_PASSWORD_FILE`). That account must change the password on first login before it can use the app. Only that superadmin can register other administrators.
 
