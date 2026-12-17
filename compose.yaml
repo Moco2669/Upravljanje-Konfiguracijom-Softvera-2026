@@ -13,6 +13,18 @@ services:
       REDIS_URL: redis://redis:6379/1
     volumes:
       - staticfiles:/app/staticfiles
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/login/', timeout=3)",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
     depends_on:
       db:
         condition: service_healthy
@@ -47,7 +59,8 @@ services:
       - ./docker/certs:/etc/nginx/certs:ro
       - staticfiles:/app/staticfiles:ro
     depends_on:
-      - web
+      web:
+        condition: service_healthy
 
 volumes:
   postgres_data:
