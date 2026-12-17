@@ -49,11 +49,11 @@ services:
     image: redis:7-alpine
 
   nginx:
-    image: nginx:stable-alpine
+    # 1.26 ships OpenSSL 3.0.x — avoids OpenSSL 3.5 post-quantum groups that
+    # break Firefox on Windows (PR_END_OF_FILE_ERROR / connection reset).
+    image: nginx:1.26-alpine
     ports:
-      # 8000 -> HTTPS (TLS at nginx). 8081 -> plain HTTP (avoid host :8080; Cursor often binds 127.0.0.1:8080).
       - "8000:443"
-      - "8081:80"
     volumes:
       - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
       - ./docker/certs:/etc/nginx/certs:ro

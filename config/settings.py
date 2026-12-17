@@ -35,8 +35,6 @@ ALLOWED_HOSTS = ['localhost', '127.0.0.1', '[::1]']
 CSRF_TRUSTED_ORIGINS = [
     'https://127.0.0.1:8000',
     'https://localhost:8000',
-    'http://127.0.0.1:8081',
-    'http://localhost:8081',
 ]
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
