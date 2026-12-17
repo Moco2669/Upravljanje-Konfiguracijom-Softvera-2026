@@ -18,7 +18,7 @@ Replace both placeholder values in `.env`, then start the app:
 docker compose up --build -d
 ```
 
-Open http://localhost:8000/login/ after startup.
+Open **https://127.0.0.1:8000/login/** after startup and accept the self-signed certificate warning (Firefox HTTPS-Only Mode needs real TLS on that port). Plain HTTP for tools: **http://127.0.0.1:8081/login/** (not 8080 — on Windows, Cursor often binds `127.0.0.1:8080` and returns an empty reply).
 
 On first boot, `ensure_superadmin` creates the `superadmin` account and writes the generated password to **`secrets/superadmin_password.txt`** inside the `web` container (path also available as `SUPERADMIN_PASSWORD_FILE`). That account must change the password on first login before it can use the app. Only that superadmin can register other administrators.
 

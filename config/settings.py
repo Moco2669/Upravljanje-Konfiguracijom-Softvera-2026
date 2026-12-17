@@ -29,7 +29,16 @@ SECRET_KEY = os.environ.get(
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() == 'true'
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', '[::1]']
+
+# Local Compose terminates TLS at nginx (https://127.0.0.1:8000).
+CSRF_TRUSTED_ORIGINS = [
+    'https://127.0.0.1:8000',
+    'https://localhost:8000',
+    'http://127.0.0.1:8081',
+    'http://localhost:8081',
+]
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
 # Application definition

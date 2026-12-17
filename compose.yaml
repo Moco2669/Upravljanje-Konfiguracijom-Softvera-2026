@@ -39,9 +39,12 @@ services:
   nginx:
     image: nginx:stable-alpine
     ports:
-      - "127.0.0.1:8000:80"
+      # 8000 -> HTTPS (TLS at nginx). 8081 -> plain HTTP (avoid host :8080; Cursor often binds 127.0.0.1:8080).
+      - "8000:443"
+      - "8081:80"
     volumes:
       - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./docker/certs:/etc/nginx/certs:ro
       - staticfiles:/app/staticfiles:ro
     depends_on:
       - web
