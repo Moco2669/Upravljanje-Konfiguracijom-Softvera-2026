@@ -5,6 +5,7 @@ venv
 **/*.py[cod]
 .env
 .env.*
+secrets
 *.sqlite3
 staticfiles
 media

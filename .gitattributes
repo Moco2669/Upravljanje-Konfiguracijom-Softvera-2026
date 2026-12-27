@@ -1,2 +1,3 @@
-* text=auto
-*.sh text eol=lf
+docker/generate-certs.sh text eol=lf
+docker/certs/openssl.cnf text eol=lf
+docker/entrypoint.sh text eol=lf
