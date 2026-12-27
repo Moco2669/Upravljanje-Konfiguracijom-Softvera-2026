@@ -1,0 +1,113 @@
+@startuml
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+title UKS Docker Hub — current application model
+
+package "Data model" {
+  class User <<django.contrib.auth>> {
+    id : int
+    username : String {unique}
+    password : String
+    first_name : String
+    last_name : String
+    email : String
+    is_active : Boolean
+    is_staff : Boolean
+    is_superuser : Boolean
+    last_login : DateTime [0..1]
+    date_joined : DateTime
+    --
+    +set_password(raw_password)
+    +check_password(raw_password) : Boolean
+  }
+
+  class UserProfile <<accounts>> {
+    id : int
+    must_change_password : Boolean = false
+    --
+    +__str__() : String
+  }
+}
+
+package "Account creation" {
+  class "ensure_superadmin.Command" as EnsureSuperadmin <<command>> {
+    +handle()
+  }
+
+  class "accounts.signals" as Signals <<module>> {
+    +ensure_user_profile(sender, instance, created)
+  }
+
+  class AdministratorCreationForm <<form>> {
+    username : String
+    password1 : String
+    password2 : String
+    --
+    +clean() : dict
+    +save() : User
+  }
+}
+
+package "Web requests" {
+  class LoginView <<django.contrib.auth>>
+
+  class RequirePasswordChangeMiddleware <<middleware>> {
+    +__call__(request) : HttpResponse
+  }
+
+  class "accounts.views" as Views <<module>> {
+    +home(request) : HttpResponse
+    +password_change_required(request) : HttpResponse
+    +register_administrator(request) : HttpResponse
+    +logout_view(request) : HttpResponse
+  }
+
+  class PasswordChangeForm <<django.contrib.auth>>
+  class RequiredPasswordChangeForm <<form>>
+  class UserProfileAdmin <<admin>> {
+    list_display = (user, must_change_password)
+  }
+}
+
+User "1" *-- "1" UserProfile : profile
+note bottom of UserProfile
+  Deleting a user also deletes its profile.
+  Creating a user automatically creates its profile.
+end note
+
+Signals ..> UserProfile : <<creates>>
+EnsureSuperadmin ..> User : creates initial superadmin
+EnsureSuperadmin ..> UserProfile : sets must_change_password
+AdministratorCreationForm ..> User : creates administrator
+
+LoginView ..> User : authenticates
+RequirePasswordChangeMiddleware ..> UserProfile : checks
+Views ..> RequiredPasswordChangeForm
+Views ..> AdministratorCreationForm
+Views ..> UserProfile : clears must_change_password
+PasswordChangeForm <|-- RequiredPasswordChangeForm
+UserProfileAdmin ..> UserProfile : manages
+
+note left of User
+  **Roles are derived from Django flags**
+  Superadmin: is_superuser = true, is_staff = true
+  Administrator: is_superuser = false, is_staff = true
+  Authenticated user: neither flag
+  Anonymous visitor: not logged in
+
+  User.password stores a hash.
+end note
+
+legend bottom
+  **Current behavior**
+  1. On startup, ensure_superadmin creates the superadmin only if that username does not exist.
+     It writes the generated password to secrets/superadmin_password.txt.
+  2. Users log in through LoginView. While must_change_password is true,
+     the middleware redirects every request to the password-change page, except logout.
+  3. A successful password change sets must_change_password to false and keeps the user logged in.
+  4. Only a superadmin can register administrators. The new administrator is not required to change its password.
+  5. The home page shows the signed-in username and a logout link.
+endlegend
+
+@enduml

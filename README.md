@@ -2,6 +2,21 @@
 
 Simplified Docker Hub for the Software Configuration Management course. Work is tracked on GitHub with [GitFlow](https://www.atlassian.com/git/tutorials/comparing-workflows/gitflow-workflow).
 
+**Course FAQ (requirements):** [Najčešće postavljana pitanja](https://docs.google.com/document/d/1egPiedKRlKCJWpcY81x0RJaT0aKg8nT_pJ-VHI2Hwwc/edit?tab=t.0)
+
+## Class diagram
+
+The UML class diagram lives at [`docs/uml/class-diagram.puml`](docs/uml/class-diagram.puml) (PlantUML). Render it with any PlantUML viewer or [plantuml.com](https://www.plantuml.com/plantuml).
+
+Always keep this diagram aligned with the application's current structure and behavior. Contributors and coding agents must update it in the **same pull request** whenever they:
+
+- Add, remove, rename, or move an application class, model, form, view, command, or middleware.
+- Change a class's internal structure, including its fields, attributes, data types, default values, methods, or method parameters.
+- Change inheritance, relationships between classes, multiplicities, roles, or permissions.
+- Change behavior described by the diagram's notes, such as account creation, login, or the required first-login password change.
+
+Before opening or merging a pull request, compare the diagram with the code and make sure it renders correctly.
+
 ## Run with Docker
 
 Start Docker Desktop in Linux containers mode. From the repository root, on first setup:
@@ -133,5 +148,6 @@ We use GitFlow.
 - Open a pull request into `develop`. The test workflow has to pass before the merge. Put `Closes #<issue>` in the pull request body.
 - A bug reopens the original issue. Fix it on `bugfix-<name>`, cut from `develop`. Do not open a second issue for the same functionality.
 - Take an issue from the current milestone and assign it to yourself before starting.
+- Keep [`docs/uml/class-diagram.puml`](docs/uml/class-diagram.puml) in sync in the same pull request whenever application classes, their internal structure, their relationships, or the behavior shown in the diagram change. See [Class diagram](#class-diagram).
 
 Do not commit `.venv/`, `.env`, `db.sqlite3`, `__pycache__/`, `secrets/`, or `.cursor/`.
