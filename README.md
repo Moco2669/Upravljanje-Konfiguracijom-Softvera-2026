@@ -22,11 +22,31 @@ To open the app without a browser certificate warning, set up a [trusted local c
 
 Open **https://127.0.0.1:8000/login/** or **https://localhost:8000/login/** after startup. Local Compose serves HTTPS only on port 8000.
 
-On first boot, `ensure_superadmin` creates the `superadmin` account and writes the generated password to **`secrets/superadmin_password.txt`** inside the `web` container (path also available as `SUPERADMIN_PASSWORD_FILE`). That account must change the password on first login before it can use the app. Only that superadmin can register other administrators.
+On first boot, `ensure_superadmin` creates the `superadmin` account and writes the generated password to **`secrets/superadmin_password.txt`** in the repository root on your computer (path inside the container also available as `SUPERADMIN_PASSWORD_FILE`). Compose mounts the `secrets/` folder into the `web` container at `/app/secrets`, so the file remains when the container is rebuilt, recreated, or removed. This folder is ignored by Git and excluded from the Docker image. That account must change the password on first login before it can use the app. Only that superadmin can register other administrators.
+
+Read the password on Windows:
 
 ```powershell
-docker compose exec web cat secrets/superadmin_password.txt
+Get-Content secrets/superadmin_password.txt
 ```
+
+On Linux/macOS:
+
+```sh
+cat secrets/superadmin_password.txt
+```
+
+After you change the password in the app, the file still contains the initial password and can be deleted.
+
+### Reset a lost superadmin password
+
+To set a new password without deleting the account or the database, run:
+
+```powershell
+docker compose exec web python manage.py changepassword superadmin
+```
+
+Enter the new password twice. If the app still requires the initial password change after you log in, enter your new password as the current password and choose another one.
 
 To run tests:
 
@@ -114,4 +134,4 @@ We use GitFlow.
 - A bug reopens the original issue. Fix it on `bugfix-<name>`, cut from `develop`. Do not open a second issue for the same functionality.
 - Take an issue from the current milestone and assign it to yourself before starting.
 
-Do not commit `.venv/`, `.env`, `db.sqlite3`, `__pycache__/`, or `.cursor/`.
+Do not commit `.venv/`, `.env`, `db.sqlite3`, `__pycache__/`, `secrets/`, or `.cursor/`.

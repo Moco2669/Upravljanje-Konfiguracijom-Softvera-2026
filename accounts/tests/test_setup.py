@@ -32,6 +32,15 @@ class SystemSetupTests(TestCase):
         self.assertTrue(user.check_password(password))
         self.assertTrue(user.profile.must_change_password)
 
+    def test_compose_persists_superadmin_password_file(self):
+        root = Path(__file__).resolve().parents[2]
+        compose = (root / "compose.yaml").read_text(encoding="utf-8")
+        web = compose.split("\n  web:\n", 1)[1].split("\n  db:\n", 1)[0]
+        self.assertIn("- ./secrets:/app/secrets", web)
+
+        dockerignore = (root / ".dockerignore").read_text(encoding="utf-8").splitlines()
+        self.assertIn("secrets", dockerignore)
+
     def test_superadmin_must_change_password_before_using_the_app(self):
         call_command("ensure_superadmin")
         password = Path(self.password_file).read_text(encoding="utf-8").strip()
