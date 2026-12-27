@@ -10,3 +10,6 @@ media/
 .idea/
 .vscode/
 .cursor/
+secrets/
+docker/certs/*.crt
+docker/certs/*.key
