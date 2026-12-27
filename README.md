@@ -8,7 +8,14 @@ Simplified Docker Hub for the Software Configuration Management course. Work is 
 
 The UML class diagram lives at [`docs/uml/class-diagram.puml`](docs/uml/class-diagram.puml) (PlantUML). Render it with any PlantUML viewer or [plantuml.com](https://www.plantuml.com/plantuml).
 
-Whenever a change adds, removes, or renames domain concepts (roles, repositories, tags, badges, stars, analytics logs, and similar), update that diagram in the **same pull request**. Do not leave the diagram stale until a later cleanup issue.
+Always keep this diagram aligned with the application's current structure and behavior. Contributors and coding agents must update it in the **same pull request** whenever they:
+
+- Add, remove, rename, or move an application class, model, form, view, command, or middleware.
+- Change a class's internal structure, including its fields, attributes, data types, default values, methods, or method parameters.
+- Change inheritance, relationships between classes, multiplicities, roles, or permissions.
+- Change behavior described by the diagram's notes, such as account creation, login, or the required first-login password change.
+
+Before opening or merging a pull request, compare the diagram with the code and make sure it renders correctly.
 
 ## Run with Docker
 
@@ -141,6 +148,6 @@ We use GitFlow.
 - Open a pull request into `develop`. The test workflow has to pass before the merge. Put `Closes #<issue>` in the pull request body.
 - A bug reopens the original issue. Fix it on `bugfix-<name>`, cut from `develop`. Do not open a second issue for the same functionality.
 - Take an issue from the current milestone and assign it to yourself before starting.
-- Keep [`docs/uml/class-diagram.puml`](docs/uml/class-diagram.puml) in sync with domain model changes in the same pull request.
+- Keep [`docs/uml/class-diagram.puml`](docs/uml/class-diagram.puml) in sync in the same pull request whenever application classes, their internal structure, their relationships, or the behavior shown in the diagram change. See [Class diagram](#class-diagram).
 
 Do not commit `.venv/`, `.env`, `db.sqlite3`, `__pycache__/`, `secrets/`, or `.cursor/`.
