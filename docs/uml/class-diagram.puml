@@ -39,6 +39,15 @@ package "Account creation" {
     +ensure_user_profile(sender, instance, created)
   }
 
+  class RegistrationForm <<form>> {
+    username : String
+    password1 : String
+    password2 : String
+    --
+    +clean() : dict
+    +save() : User
+  }
+
   class AdministratorCreationForm <<form>> {
     username : String
     password1 : String
@@ -59,6 +68,7 @@ package "Web requests" {
   class "accounts.views" as Views <<module>> {
     +home(request) : HttpResponse
     +password_change_required(request) : HttpResponse
+    +register(request) : HttpResponse
     +register_administrator(request) : HttpResponse
     +logout_view(request) : HttpResponse
   }
@@ -79,11 +89,17 @@ end note
 Signals ..> UserProfile : <<creates>>
 EnsureSuperadmin ..> User : creates initial superadmin
 EnsureSuperadmin ..> UserProfile : sets must_change_password
+note bottom of RegistrationForm
+  Anonymous self-registration only.
+  Creates an ordinary authenticated user, never staff or superadmin.
+end note
+RegistrationForm ..> User : creates ordinary user
 AdministratorCreationForm ..> User : creates administrator
 
 LoginView ..> User : authenticates
 RequirePasswordChangeMiddleware ..> UserProfile : checks
 Views ..> RequiredPasswordChangeForm
+Views ..> RegistrationForm
 Views ..> AdministratorCreationForm
 Views ..> UserProfile : clears must_change_password
 PasswordChangeForm <|-- RequiredPasswordChangeForm
@@ -107,7 +123,11 @@ legend bottom
      the middleware redirects every request to the password-change page, except logout.
   3. A successful password change sets must_change_password to false and keeps the user logged in.
   4. Only a superadmin can register administrators. The new administrator is not required to change its password.
-  5. The home page shows the signed-in username and a logout link.
+  5. An anonymous visitor may self-register through RegistrationForm (URL accounts:register).
+     The new user is ordinary: is_staff = false, is_superuser = false, must_change_password = false.
+     Extra POST flags cannot promote the account. A signed-in user is redirected away and cannot create another account.
+  6. The login page links to the public register page.
+  7. The home page shows the signed-in username and a logout link.
 endlegend
 
 @enduml
