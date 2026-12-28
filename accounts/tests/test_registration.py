@@ -6,7 +6,7 @@ from django.core.management import call_command
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
-from accounts.forms import RegistrationForm
+from accounts.forms import RegistrationForm, RequiredPasswordChangeForm
 
 User = get_user_model()
 
@@ -38,6 +38,52 @@ class UserRegistrationTests(TestCase):
         self.assertContains(response, 'name="username"')
         self.assertContains(response, 'name="password1"')
         self.assertContains(response, 'name="password2"')
+        self.assertContains(response, "Password confirmation")
+        self.assertContains(
+            response, "Your password must contain at least 8 characters."
+        )
+        self.assertContains(
+            response, "Enter the same password as before, for verification."
+        )
+
+    def test_register_password_rules_match_password_change(self):
+        user = User.objects.create_user(username="bob", password="BobPass123!")
+        change_form = RequiredPasswordChangeForm(user=user)
+        register_form = RegistrationForm()
+        self.assertEqual(
+            str(register_form.fields["password1"].help_text),
+            str(change_form.fields["new_password1"].help_text),
+        )
+        self.assertEqual(
+            str(register_form.fields["password2"].help_text),
+            str(change_form.fields["new_password2"].help_text),
+        )
+
+    def test_too_short_password_is_rejected(self):
+        response = Client().post(
+            reverse("accounts:register"),
+            {
+                "username": "alice",
+                "password1": "short",
+                "password2": "short",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.context["form"].is_valid())
+        self.assertFalse(User.objects.filter(username="alice").exists())
+
+    def test_entirely_numeric_password_is_rejected(self):
+        response = Client().post(
+            reverse("accounts:register"),
+            {
+                "username": "alice",
+                "password1": "12345678",
+                "password2": "12345678",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.context["form"].is_valid())
+        self.assertFalse(User.objects.filter(username="alice").exists())
 
     def test_login_page_links_to_register(self):
         response = Client().get(reverse("accounts:login"))

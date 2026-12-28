@@ -39,13 +39,14 @@ package "Account creation" {
     +ensure_user_profile(sender, instance, created)
   }
 
+  class UserCreationForm <<django.contrib.auth>>
+
   class RegistrationForm <<form>> {
     username : String
     password1 : String
     password2 : String
     --
-    +clean() : dict
-    +save() : User
+    +save(commit) : User
   }
 
   class AdministratorCreationForm <<form>> {
@@ -92,7 +93,10 @@ EnsureSuperadmin ..> UserProfile : sets must_change_password
 note bottom of RegistrationForm
   Anonymous self-registration only.
   Creates an ordinary authenticated user, never staff or superadmin.
+  Password fields use the same Django AUTH_PASSWORD_VALIDATORS
+  and help text as RequiredPasswordChangeForm / PasswordChangeForm.
 end note
+UserCreationForm <|-- RegistrationForm
 RegistrationForm ..> User : creates ordinary user
 AdministratorCreationForm ..> User : creates administrator
 
@@ -126,6 +130,7 @@ legend bottom
   5. An anonymous visitor may self-register through RegistrationForm (URL accounts:register).
      The new user is ordinary: is_staff = false, is_superuser = false, must_change_password = false.
      Extra POST flags cannot promote the account. A signed-in user is redirected away and cannot create another account.
+     Password rules are AUTH_PASSWORD_VALIDATORS (same as the required password-change screen).
   6. The login page links to the public register page.
   7. The home page shows the signed-in username and a logout link.
 endlegend
