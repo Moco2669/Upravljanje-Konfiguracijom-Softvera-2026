@@ -13,6 +13,7 @@ urlpatterns = [
         name="login",
     ),
     path("logout/", views.logout_view, name="logout"),
+    path("register/", views.register, name="register"),
     path(
         "password-change-required/",
         views.password_change_required,

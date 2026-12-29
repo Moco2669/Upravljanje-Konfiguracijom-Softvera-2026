@@ -4,7 +4,11 @@ from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods
 
-from .forms import AdministratorCreationForm, RequiredPasswordChangeForm
+from .forms import (
+    AdministratorCreationForm,
+    RegistrationForm,
+    RequiredPasswordChangeForm,
+)
 
 
 @login_required
@@ -27,6 +31,18 @@ def password_change_required(request):
         update_session_auth_hash(request, request.user)
         return redirect("accounts:home")
     return render(request, "accounts/password_change_required.html", {"form": form})
+
+
+@require_http_methods(["GET", "POST"])
+def register(request):
+    if request.user.is_authenticated:
+        return redirect("accounts:home")
+
+    form = RegistrationForm(data=request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("accounts:login")
+    return render(request, "accounts/register.html", {"form": form})
 
 
 @login_required
