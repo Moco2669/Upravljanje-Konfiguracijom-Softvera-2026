@@ -101,3 +101,13 @@ class UiCoreTests(TestCase):
         self.assertIn("--color-border:", css)
         self.assertIn("--color-error:", css)
         self.assertIn(":root", css)
+
+    def test_shared_stylesheet_uses_dark_mode_surfaces(self):
+        found = finders.find("css/app.css")
+        self.assertIsNotNone(found)
+        css = Path(found).read_text(encoding="utf-8")
+        self.assertIn("--color-surface: #0d1224", css)
+        self.assertIn("--color-card: #161c34", css)
+        self.assertIn("--color-text: #e8eaf4", css)
+        self.assertNotIn("--color-surface: #eef0f6", css)
+        self.assertNotIn("--color-card: #ffffff", css)

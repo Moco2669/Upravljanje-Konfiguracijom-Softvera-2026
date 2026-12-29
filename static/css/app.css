@@ -1,16 +1,16 @@
 /* UKS design tokens.
    Anchors from the student: navy #000080 and sunbeam #ffef00.
-   Navy is darkened for structure so large header areas stay easier on the eyes.
-   Yellow stays the student accent; it is used as a fill, never as text on white. */
+   Dark mode: deep navy surfaces, light text, yellow reserved for actions. */
 :root {
   --color-navy-anchor: #000080;
   --color-sunbeam-anchor: #ffef00;
 
-  /* 60% dominant: calm page surface */
-  --color-surface: #eef0f6;
-  --color-card: #ffffff;
+  /* 60% dominant: dark page surface */
+  --color-surface: #0d1224;
+  --color-card: #161c34;
+  --color-input: #10162c;
 
-  /* 30% secondary: darker navy for header, nav, and structure */
+  /* 30% secondary: navy for header, nav, and structure */
   --color-navy: #0b1658;
   --color-navy-hover: #14206e;
 
@@ -18,15 +18,16 @@
   --color-accent: #ffef00;
   --color-accent-hover: #e6d700;
 
-  --color-text: #16182a;
-  --color-text-muted: #5a6078;
+  --color-text: #e8eaf4;
+  --color-text-muted: #a7adc4;
   --color-text-on-navy: #f7f8fc;
   --color-text-on-accent: #0b1658;
-  --color-border: #c9cddc;
-  --color-error: #9b1c1c;
+  --color-link: #c9d0ff;
+  --color-border: #2c3558;
+  --color-error: #ff8b82;
   --color-focus: #ffef00;
 
-  --shadow-card: 0 10px 28px rgba(11, 22, 88, 0.08);
+  --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.35);
   --radius: 10px;
   --font-sans: "Segoe UI", system-ui, sans-serif;
   --space: 1rem;
@@ -52,13 +53,13 @@ body {
 }
 
 a {
-  color: var(--color-navy);
+  color: var(--color-link);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.15em;
 }
 
 a:hover {
-  color: var(--color-navy-hover);
+  color: var(--color-accent);
 }
 
 a:focus-visible,
@@ -130,7 +131,7 @@ textarea:focus-visible {
 h1 {
   margin: 0 0 1rem;
   font-size: 1.6rem;
-  color: var(--color-navy);
+  color: var(--color-text);
 }
 
 p {
@@ -166,7 +167,7 @@ textarea {
   padding: 0.55rem 0.7rem;
   border: 1px solid var(--color-border);
   border-radius: 8px;
-  background: var(--color-card);
+  background: var(--color-input);
   color: var(--color-text);
   font: inherit;
 }
@@ -174,7 +175,7 @@ textarea {
 input:hover,
 select:hover,
 textarea:hover {
-  border-color: var(--color-navy);
+  border-color: var(--color-accent);
 }
 
 button,
