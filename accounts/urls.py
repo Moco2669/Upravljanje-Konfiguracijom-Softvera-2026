@@ -24,4 +24,6 @@ urlpatterns = [
         views.register_administrator,
         name="register_administrator",
     ),
+    path("profile/", views.profile, name="profile"),
+    path("profile/edit/", views.profile_edit, name="profile_edit"),
 ]

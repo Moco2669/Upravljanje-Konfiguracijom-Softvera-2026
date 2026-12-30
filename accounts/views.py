@@ -6,6 +6,7 @@ from django.views.decorators.http import require_http_methods
 
 from .forms import (
     AdministratorCreationForm,
+    ProfileForm,
     RegistrationForm,
     RequiredPasswordChangeForm,
 )
@@ -14,6 +15,21 @@ from .forms import (
 @login_required
 def home(request):
     return render(request, "accounts/home.html")
+
+
+@login_required
+def profile(request):
+    return render(request, "accounts/profile.html")
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def profile_edit(request):
+    form = ProfileForm(data=request.POST or None, instance=request.user)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("accounts:profile")
+    return render(request, "accounts/profile_edit.html", {"form": form})
 
 
 @login_required
