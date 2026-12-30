@@ -53,3 +53,9 @@ class AdministratorCreationForm(forms.Form):
 
 class RequiredPasswordChangeForm(PasswordChangeForm):
     pass
+
+
+class ProfileForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ("email", "first_name", "last_name")

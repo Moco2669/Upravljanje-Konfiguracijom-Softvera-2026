@@ -68,6 +68,8 @@ package "Web requests" {
 
   class "accounts.views" as Views <<module>> {
     +home(request) : HttpResponse
+    +profile(request) : HttpResponse
+    +profile_edit(request) : HttpResponse
     +password_change_required(request) : HttpResponse
     +register(request) : HttpResponse
     +register_administrator(request) : HttpResponse
@@ -76,6 +78,13 @@ package "Web requests" {
 
   class PasswordChangeForm <<django.contrib.auth>>
   class RequiredPasswordChangeForm <<form>>
+  class ProfileForm <<form>> {
+    email : String
+    first_name : String
+    last_name : String
+    --
+    +save(commit) : User
+  }
   class UserProfileAdmin <<admin>> {
     list_display = (user, must_change_password)
   }
@@ -105,7 +114,14 @@ RequirePasswordChangeMiddleware ..> UserProfile : checks
 Views ..> RequiredPasswordChangeForm
 Views ..> RegistrationForm
 Views ..> AdministratorCreationForm
+Views ..> ProfileForm
+Views ..> User : reads and updates own profile
 Views ..> UserProfile : clears must_change_password
+ProfileForm ..> User : updates email, first_name, last_name
+note bottom of ProfileForm
+  Bound to request.user only.
+  Username is displayed by the view and is not a form field.
+end note
 PasswordChangeForm <|-- RequiredPasswordChangeForm
 UserProfileAdmin ..> UserProfile : manages
 
@@ -133,6 +149,11 @@ legend bottom
      Password rules are AUTH_PASSWORD_VALIDATORS (same as the required password-change screen).
   6. The login page links to the public register page.
   7. The home page shows the signed-in username and a logout link.
+  8. A registered user can view and edit their own profile.
+     Profile view and edit always use request.user. Username is shown and cannot be changed.
+     Editable fields are email, first_name, and last_name. The form does not expose
+     must_change_password, is_staff, or is_superuser. Anonymous visitors are redirected to login.
+     A user with must_change_password still cannot open the profile until the password gate is cleared.
 endlegend
 
 @enduml
