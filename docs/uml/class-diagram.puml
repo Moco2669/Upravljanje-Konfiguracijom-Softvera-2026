@@ -25,6 +25,7 @@ package "Data model" {
   class UserProfile <<accounts>> {
     id : int
     must_change_password : Boolean = false
+    publisher_badge : PublisherBadge = ""
     --
     +__str__() : String
   }
@@ -33,7 +34,9 @@ package "Data model" {
     id : int
     name : String {max 100}
     description : String {max 255, optional}
+    is_official : Boolean = false
     visibility : Visibility = private
+    badge : String {derived, readOnly}
     --
     +__str__() : String
   }
@@ -41,6 +44,11 @@ package "Data model" {
   enum "Repository.Visibility" as Visibility {
     PUBLIC = public
     PRIVATE = private
+  }
+
+  enum "UserProfile.PublisherBadge" as PublisherBadge {
+    VERIFIED = verified
+    SPONSORED_OSS = sponsored_oss
   }
 }
 
@@ -70,8 +78,14 @@ package "Repositories" {
     +save(commit) : Repository
   }
 
+  class Form <<django.forms>>
+  class ExploreFilterForm <<form>> {
+    badge : Choice {optional}
+  }
+
   class "repositories.views" as RepositoryViews <<module>> {
     +explore(request) : HttpResponse
+    +public_repository_details(request, pk) : HttpResponse
     +list_repositories(request) : HttpResponse
     +repository_details(request, pk) : HttpResponse
     +edit_repository(request, pk) : HttpResponse
@@ -142,19 +156,27 @@ package "Web requests" {
 User "1" *-- "1" UserProfile : profile
 User "1" -- "0..*" Repository : owner / repositories
 Repository ..> Visibility
+UserProfile ..> PublisherBadge
+Repository ..> UserProfile : reads publisher badge
 AppConfig <|-- RepositoriesConfig
 ModelForm <|-- RepositoryForm
 ModelForm <|-- RepositorySettingsForm
+Form <|-- ExploreFilterForm
 RepositoryForm ..> Repository : validates and creates
 RepositorySettingsForm ..> Repository : updates description and visibility
 RepositoryViews ..> RepositoryForm
 RepositoryViews ..> RepositorySettingsForm
+RepositoryViews ..> ExploreFilterForm
 RepositoryViews ..> Repository : reads owner pages and public search
 RepositoryViews ..> User : owner from request.user
 note bottom of Repository
   Unique (owner, name), enforced by the database.
   Name: lowercase letters/digits with single dot, underscore or hyphen separators.
-  Full name is derived as owner.username/name.
+  Ordinary full name is owner.username/name; official full name is name only.
+  Official repositories display Docker Official Image, taking precedence over the owner badge.
+  Otherwise badge is derived from owner's publisher_badge display label, or empty when unassigned.
+  Existing repositories default to is_official = false; existing profiles have no publisher badge.
+  Ordinary repository and profile forms do not expose is_official or publisher_badge.
   Deleting an owner also deletes their repositories.
 end note
 note bottom of RepositoryForm
@@ -192,11 +214,23 @@ note bottom of RepositoryViews
   It shows the number of matching public repositories (including zero), with singular/plural wording.
   Descriptions use the shared muted text style; names remain emphasized.
   Empty descriptions display No description.; no matches display No public repositories found.
-  The Clear link is shown only for a nonempty trimmed query and removes the query.
+  Optional badge choices: All badges, Docker Official Image, Verified Publisher, Sponsored OSS.
+  Official filters is_official = true; publisher filters match owner's profile and exclude official repositories.
+  Public visibility restriction applies before every filter, including for owners and administrators.
+  Badge filtering combines with q without changing relevance or tie ordering.
+  The selected badge is preserved. Invalid badge returns 200 with form errors and zero results.
+  Result count reflects both search and badge filter. Results display assigned badges and public detail links.
+  The Clear link appears for a query or a selected badge and clears both by opening bare Explore.
   Search controls are spaced apart. Unsupported methods return 405 without modifying data.
   Search uses no login redirect; owner-only pages keep their existing access restrictions.
-  Public details and badge filters are a separate issue; search results have no detail links yet.
-  Official repositories, deletion, tags and docker push are separate issues.
+  GET /repositories/explore/<pk>/ shows public details to visitors and every signed-in role.
+  Missing and private repositories return 404, including to their owners and administrators.
+  Public details show full name, badge when assigned, Public visibility and description.
+  Empty descriptions display No description.; values are HTML-escaped by Django templates.
+  Public details link back to Explore and contain no edit controls. Unsupported methods return 405.
+  The required password-change middleware still applies to public detail requests from locked accounts.
+  Creating/managing official repositories and administrator badge assignment remain separate issues.
+  Deletion, tags, stars and docker push are separate issues; no tag or star values are fabricated.
 end note
 note bottom of UserProfile
   Deleting a user also deletes its profile.

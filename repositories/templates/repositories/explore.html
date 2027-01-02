@@ -9,9 +9,14 @@
       <label for="search">Search public repositories</label>
       <input id="search" type="search" name="q" value="{{ query }}" placeholder="Name or description">
     </p>
+    <p>
+      {{ filter_form.badge.label_tag }}
+      {{ filter_form.badge }}
+      {{ filter_form.badge.errors }}
+    </p>
     <div class="search-actions">
       <button type="submit">Search</button>
-      {% if query %}
+      {% if query or filter_form.badge.value %}
         <a href="{% url 'repositories:explore' %}">Clear</a>
       {% endif %}
     </div>
@@ -25,7 +30,10 @@
   <ul class="repository-list">
     {% for repository in repositories %}
       <li>
-        <strong>{{ repository }}</strong>
+        <strong><a href="{% url 'repositories:public_details' repository.pk %}">{{ repository }}</a></strong>
+        {% if repository.badge %}
+          <span class="repository-badge">{{ repository.badge }}</span>
+        {% endif %}
         <p class="muted">{{ repository.description|default:"No description." }}</p>
       </li>
     {% empty %}

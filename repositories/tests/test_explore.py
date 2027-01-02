@@ -101,7 +101,12 @@ class ExploreSearchTests(TestCase):
         expected = [exact, prefix, substring, description]
         self.assertEqual(list(response.context["repositories"]), expected)
         html = response.content.decode()
-        positions = [html.index(f"<strong>{repository}</strong>") for repository in expected]
+        positions = [
+            html.index(
+                f'href="{reverse("repositories:public_details", args=[repository.pk])}">{repository}</a>'
+            )
+            for repository in expected
+        ]
         self.assertEqual(positions, sorted(positions))
         self.assertNotContains(response, "alice/unrelated")
         self.assertContains(response, 'value="redis"')
