@@ -12,6 +12,7 @@
     <div class="site-header-inner">
       <a class="site-brand" href="{% if user.is_authenticated %}{% url 'accounts:home' %}{% else %}{% url 'accounts:login' %}{% endif %}">UKS</a>
       <nav class="site-nav" aria-label="Primary">
+        <a href="{% url 'repositories:explore' %}">Explore</a>
         {% if user.is_authenticated %}
           <span class="site-nav-user">{{ user.username }}</span>
           <a href="{% url 'accounts:profile' %}">Profile</a>

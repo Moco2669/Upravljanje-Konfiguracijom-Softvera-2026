@@ -1,11 +1,38 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.db.models import Case, Q, Value, When
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_http_methods
 
 from .forms import RepositoryForm, RepositorySettingsForm
 from .models import Repository
+
+
+@require_GET
+def explore(request):
+    query = request.GET.get("q", "").strip()
+    repositories = Repository.objects.filter(
+        visibility=Repository.Visibility.PUBLIC
+    ).select_related("owner")
+    if query:
+        repositories = (
+            repositories.filter(Q(name__icontains=query) | Q(description__icontains=query))
+            .annotate(
+                relevance=Case(
+                    When(name__iexact=query, then=Value(0)),
+                    When(name__istartswith=query, then=Value(1)),
+                    When(name__icontains=query, then=Value(2)),
+                    default=Value(3),
+                )
+            )
+            .order_by("relevance", "name", "owner__username", "pk")
+        )
+    else:
+        repositories = repositories.order_by("name", "owner__username", "pk")
+    return render(
+        request, "repositories/explore.html", {"repositories": repositories, "query": query}
+    )
 
 
 @login_required
