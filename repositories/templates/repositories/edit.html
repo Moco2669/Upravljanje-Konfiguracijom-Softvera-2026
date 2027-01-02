@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Edit {{ repository }}{% endblock %}
+
+{% block content %}
+  <h1>Edit {{ repository }}</h1>
+  <p>The repository name cannot be changed.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save changes</button>
+  </form>
+  <p><a href="{% url 'repositories:details' repository.pk %}">Cancel</a></p>
+{% endblock %}

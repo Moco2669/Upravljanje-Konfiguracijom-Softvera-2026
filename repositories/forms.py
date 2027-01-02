@@ -20,3 +20,9 @@ class RepositoryForm(forms.ModelForm):
         if Repository.objects.filter(owner=self.user, name=name).exists():
             raise forms.ValidationError("You already have a repository with that name.")
         return name
+
+
+class RepositorySettingsForm(forms.ModelForm):
+    class Meta:
+        model = Repository
+        fields = ("description", "visibility")

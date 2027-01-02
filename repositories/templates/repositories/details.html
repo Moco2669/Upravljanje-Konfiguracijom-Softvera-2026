@@ -4,7 +4,11 @@
 
 {% block content %}
   <h1>{{ repository }}</h1>
+  {% for message in messages %}
+    <p class="success-message" role="status">{{ message }}</p>
+  {% endfor %}
   <p><strong>Visibility:</strong> {{ repository.get_visibility_display }}</p>
   <p><strong>Description:</strong> {{ repository.description|default:"No description." }}</p>
+  <p><a class="button" href="{% url 'repositories:edit' repository.pk %}">Edit settings</a></p>
   <p><a href="{% url 'repositories:list' %}">My repositories</a></p>
 {% endblock %}
