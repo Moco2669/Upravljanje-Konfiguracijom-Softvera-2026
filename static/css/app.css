@@ -25,6 +25,7 @@
   --color-link: #c9d0ff;
   --color-border: #2c3558;
   --color-error: #ff8b82;
+  --color-success: #8de0a6;
   --color-focus: #ffef00;
 
   --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.35);
@@ -194,6 +195,11 @@ button,
 button:hover,
 .button:hover {
   background: var(--color-accent-hover);
+}
+
+.success-message {
+  color: var(--color-success);
+  font-weight: 600;
 }
 
 .errorlist,

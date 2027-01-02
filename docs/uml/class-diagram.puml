@@ -28,6 +28,44 @@ package "Data model" {
     --
     +__str__() : String
   }
+
+  class Repository <<repositories>> {
+    id : int
+    name : String {max 100}
+    description : String {max 255, optional}
+    visibility : Visibility = private
+    --
+    +__str__() : String
+  }
+
+  enum "Repository.Visibility" as Visibility {
+    PUBLIC = public
+    PRIVATE = private
+  }
+}
+
+package "Repository creation" {
+  class AppConfig <<django.apps>>
+  class ModelForm <<django.forms>>
+
+  class RepositoriesConfig <<AppConfig>> {
+    default_auto_field : String
+    name : String = repositories
+  }
+
+  class RepositoryForm <<form>> {
+    user : User
+    name : String
+    description : String
+    visibility : Visibility
+    --
+    +__init__(*args, user, **kwargs)
+    +clean_name() : String
+  }
+
+  class "repositories.views" as RepositoryViews <<module>> {
+    +create_repository(request) : HttpResponse
+  }
 }
 
 package "Account creation" {
@@ -91,6 +129,32 @@ package "Web requests" {
 }
 
 User "1" *-- "1" UserProfile : profile
+User "1" -- "0..*" Repository : owner / repositories
+Repository ..> Visibility
+AppConfig <|-- RepositoriesConfig
+ModelForm <|-- RepositoryForm
+RepositoryForm ..> Repository : validates and creates
+RepositoryViews ..> RepositoryForm
+RepositoryViews ..> User : owner from request.user
+note bottom of Repository
+  Unique (owner, name), enforced by the database.
+  Name: lowercase letters/digits with single dot, underscore or hyphen separators.
+  Full name is derived as owner.username/name.
+  Deleting an owner also deletes their repositories.
+end note
+note bottom of RepositoryForm
+  Fields: name, description, visibility. Owner is not editable.
+  Checks duplicate names for the supplied user.
+  Description is optional; initial visibility is private.
+  Name input has a my-image placeholder; the page explains the automatic username prefix.
+end note
+note bottom of RepositoryViews
+  GET/POST /repositories/new/ for ordinary authenticated users only.
+  Staff and superusers receive 403; anonymous visitors go to login.
+  The required password-change middleware still applies.
+  Saves request.user as owner, then redirects to the form with a success message.
+  List, details, official repositories, tags and docker push are separate issues.
+end note
 note bottom of UserProfile
   Deleting a user also deletes its profile.
   Creating a user automatically creates its profile.

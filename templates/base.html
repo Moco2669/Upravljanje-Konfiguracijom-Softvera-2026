@@ -15,6 +15,9 @@
         {% if user.is_authenticated %}
           <span class="site-nav-user">{{ user.username }}</span>
           <a href="{% url 'accounts:profile' %}">Profile</a>
+          {% if not user.is_staff and not user.is_superuser %}
+            <a href="{% url 'repositories:create' %}">Create repository</a>
+          {% endif %}
           {% if user.is_superuser %}
             <a href="{% url 'accounts:register_administrator' %}">Register an administrator</a>
           {% endif %}
