@@ -14,5 +14,6 @@
     {{ form.as_p }}
     <button type="submit">Create repository</button>
   </form>
+  <p><a href="{% url 'repositories:list' %}">My repositories</a></p>
   <p><a href="{% url 'accounts:home' %}">Home</a></p>
 {% endblock %}

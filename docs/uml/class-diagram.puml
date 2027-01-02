@@ -44,7 +44,7 @@ package "Data model" {
   }
 }
 
-package "Repository creation" {
+package "Repositories" {
   class AppConfig <<django.apps>>
   class ModelForm <<django.forms>>
 
@@ -64,6 +64,7 @@ package "Repository creation" {
   }
 
   class "repositories.views" as RepositoryViews <<module>> {
+    +list_repositories(request) : HttpResponse
     +create_repository(request) : HttpResponse
   }
 }
@@ -153,7 +154,10 @@ note bottom of RepositoryViews
   Staff and superusers receive 403; anonymous visitors go to login.
   The required password-change middleware still applies.
   Saves request.user as owner, then redirects to the form with a success message.
-  List, details, official repositories, tags and docker push are separate issues.
+  GET /repositories/ lists only request.user's repositories, sorted by name.
+  Both public and private repositories are included; other owners' repositories are excluded.
+  The list is restricted to ordinary authenticated users and uses the shared layout.
+  Details, official repositories, tags and docker push are separate issues.
 end note
 note bottom of UserProfile
   Deleting a user also deletes its profile.

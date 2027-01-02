@@ -2,9 +2,24 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect, render
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods
 
 from .forms import RepositoryForm
+from .models import Repository
+
+
+@login_required
+@require_GET
+def list_repositories(request):
+    if request.user.is_staff or request.user.is_superuser:
+        raise PermissionDenied
+
+    repositories = (
+        Repository.objects.filter(owner=request.user)
+        .select_related("owner")
+        .order_by("name")
+    )
+    return render(request, "repositories/list.html", {"repositories": repositories})
 
 
 @login_required

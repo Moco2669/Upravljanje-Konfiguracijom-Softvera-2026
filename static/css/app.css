@@ -202,6 +202,16 @@ button:hover,
   font-weight: 600;
 }
 
+.repository-list {
+  list-style: none;
+  padding: 0;
+}
+
+.repository-list li {
+  padding: 1rem 0;
+  border-top: 1px solid var(--color-border);
+}
+
 .errorlist,
 .errornote {
   margin: 0 0 0.75rem;
