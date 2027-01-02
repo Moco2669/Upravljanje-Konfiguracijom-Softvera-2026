@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Delete {{ repository }}{% endblock %}
+
+{% block content %}
+  <h1>Delete {{ repository }}</h1>
+  <p>This will permanently delete the official repository. This action cannot be undone.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit">Delete repository</button>
+  </form>
+  <p><a href="{% url 'repositories:official_details' repository.pk %}">Cancel</a></p>
+{% endblock %}

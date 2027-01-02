@@ -9,6 +9,24 @@ from .forms import ExploreFilterForm, RepositoryForm, RepositorySettingsForm
 from .models import Repository
 
 
+def _manageable_repositories(user, official):
+    administrator = user.is_staff or user.is_superuser
+    if administrator != official:
+        raise PermissionDenied
+    repositories = Repository.objects.filter(is_official=official).select_related(
+        "owner__profile"
+    )
+    return repositories if official else repositories.filter(owner=user)
+
+
+def _repository_urls(official):
+    prefix = "official_" if official else ""
+    return {
+        action: f"repositories:{prefix}{action}"
+        for action in ("list", "create", "details", "edit")
+    }
+
+
 @require_GET
 def explore(request):
     query = request.GET.get("q", "").strip()
@@ -62,39 +80,35 @@ def public_repository_details(request, pk):
 
 @login_required
 @require_GET
-def list_repositories(request):
-    if request.user.is_staff or request.user.is_superuser:
-        raise PermissionDenied
-
-    repositories = (
-        Repository.objects.filter(owner=request.user)
-        .select_related("owner")
-        .order_by("name")
+def list_repositories(request, official=False):
+    repositories = _manageable_repositories(request.user, official).order_by("name")
+    return render(
+        request,
+        "repositories/list.html",
+        {"repositories": repositories, "official": official, "urls": _repository_urls(official)},
     )
-    return render(request, "repositories/list.html", {"repositories": repositories})
 
 
 @login_required
 @require_GET
-def repository_details(request, pk):
-    if request.user.is_staff or request.user.is_superuser:
-        raise PermissionDenied
-
+def repository_details(request, pk, official=False):
     repository = get_object_or_404(
-        Repository.objects.select_related("owner"), pk=pk, owner=request.user
+        _manageable_repositories(request.user, official), pk=pk
     )
-    return render(request, "repositories/details.html", {"repository": repository})
+    return render(
+        request,
+        "repositories/details.html",
+        {"repository": repository, "official": official, "urls": _repository_urls(official)},
+    )
 
 
 @login_required
 @require_http_methods(["GET", "POST"])
-def edit_repository(request, pk):
-    if request.user.is_staff or request.user.is_superuser:
-        raise PermissionDenied
-
+def edit_repository(request, pk, official=False):
     repository = get_object_or_404(
-        Repository.objects.select_related("owner"), pk=pk, owner=request.user
+        _manageable_repositories(request.user, official), pk=pk
     )
+    urls = _repository_urls(official)
     form = RepositorySettingsForm(
         data=request.POST if request.method == "POST" else None,
         instance=repository,
@@ -102,26 +116,49 @@ def edit_repository(request, pk):
     if request.method == "POST" and form.is_valid():
         form.save()
         messages.success(request, f'Repository "{repository}" updated.')
-        return redirect("repositories:details", pk=repository.pk)
+        return redirect(urls["details"], pk=repository.pk)
     return render(
-        request, "repositories/edit.html", {"form": form, "repository": repository}
+        request,
+        "repositories/edit.html",
+        {"form": form, "repository": repository, "urls": urls},
     )
 
 
 @login_required
 @require_http_methods(["GET", "POST"])
-def create_repository(request):
-    if request.user.is_staff or request.user.is_superuser:
-        raise PermissionDenied
-
+def create_repository(request, official=False):
+    _manageable_repositories(request.user, official)
+    urls = _repository_urls(official)
     form = RepositoryForm(
         data=request.POST if request.method == "POST" else None,
         user=request.user,
+        official=official,
     )
     if request.method == "POST" and form.is_valid():
         repository = form.save(commit=False)
         repository.owner = request.user
+        repository.is_official = official
         repository.save()
         messages.success(request, f'Repository "{repository}" created.')
-        return redirect("repositories:create")
-    return render(request, "repositories/create.html", {"form": form})
+        if official:
+            return redirect(urls["details"], pk=repository.pk)
+        return redirect(urls["create"])
+    return render(
+        request,
+        "repositories/create.html",
+        {"form": form, "official": official, "urls": urls},
+    )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def delete_official_repository(request, pk):
+    repository = get_object_or_404(
+        _manageable_repositories(request.user, official=True), pk=pk
+    )
+    if request.method == "POST":
+        name = str(repository)
+        repository.delete()
+        messages.success(request, f'Repository "{name}" deleted.')
+        return redirect("repositories:official_list")
+    return render(request, "repositories/delete_official.html", {"repository": repository})

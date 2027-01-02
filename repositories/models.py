@@ -34,8 +34,14 @@ class Repository(models.Model):
         constraints = [
             models.UniqueConstraint(
                 fields=["owner", "name"],
+                condition=models.Q(is_official=False),
                 name="unique_repository_name_per_owner",
-            )
+            ),
+            models.UniqueConstraint(
+                fields=["name"],
+                condition=models.Q(is_official=True),
+                name="unique_official_repository_name",
+            ),
         ]
 
     def __str__(self):

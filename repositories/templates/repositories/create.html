@@ -1,19 +1,23 @@
 {% extends "base.html" %}
 
-{% block title %}Create repository{% endblock %}
+{% block title %}Create {% if official %}official {% endif %}repository{% endblock %}
 
 {% block content %}
-  <h1>Create repository</h1>
+  <h1>Create {% if official %}official {% endif %}repository</h1>
   {% for message in messages %}
     <p class="success-message" role="status">{{ message }}</p>
   {% endfor %}
-  <p>Enter only the repository name, e.g. <code>my-image</code>. Your username prefix is added automatically.</p>
-  <p>Example full name: <code>{{ user.username }}/my-image</code>.</p>
+  {% if official %}
+    <p>Official repositories have no username prefix and display the Docker Official Image badge.</p>
+  {% else %}
+    <p>Enter only the repository name, e.g. <code>my-image</code>. Your username prefix is added automatically.</p>
+    <p>Example full name: <code>{{ user.username }}/my-image</code>.</p>
+  {% endif %}
   <form method="post">
     {% csrf_token %}
     {{ form.as_p }}
     <button type="submit">Create repository</button>
   </form>
-  <p><a href="{% url 'repositories:list' %}">My repositories</a></p>
+  <p><a href="{% url urls.list %}">{% if official %}Official repositories{% else %}My repositories{% endif %}</a></p>
   <p><a href="{% url 'accounts:home' %}">Home</a></p>
 {% endblock %}

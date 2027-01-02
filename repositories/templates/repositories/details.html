@@ -4,11 +4,15 @@
 
 {% block content %}
   <h1>{{ repository }}</h1>
+  {% if repository.badge %}<p class="repository-badge">{{ repository.badge }}</p>{% endif %}
   {% for message in messages %}
     <p class="success-message" role="status">{{ message }}</p>
   {% endfor %}
   <p><strong>Visibility:</strong> {{ repository.get_visibility_display }}</p>
   <p><strong>Description:</strong> {{ repository.description|default:"No description." }}</p>
-  <p><a class="button" href="{% url 'repositories:edit' repository.pk %}">Edit settings</a></p>
-  <p><a href="{% url 'repositories:list' %}">My repositories</a></p>
+  <p><a class="button" href="{% url urls.edit repository.pk %}">Edit settings</a></p>
+  {% if official %}
+    <p><a href="{% url 'repositories:official_delete' repository.pk %}">Delete repository</a></p>
+  {% endif %}
+  <p><a href="{% url urls.list %}">{% if official %}Official repositories{% else %}My repositories{% endif %}</a></p>
 {% endblock %}

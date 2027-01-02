@@ -63,11 +63,12 @@ package "Repositories" {
 
   class RepositoryForm <<form>> {
     user : User
+    official : Boolean = false
     name : String
     description : String
     visibility : Visibility
     --
-    +__init__(*args, user, **kwargs)
+    +__init__(*args, user, official=false, **kwargs)
     +clean_name() : String
   }
 
@@ -86,10 +87,13 @@ package "Repositories" {
   class "repositories.views" as RepositoryViews <<module>> {
     +explore(request) : HttpResponse
     +public_repository_details(request, pk) : HttpResponse
-    +list_repositories(request) : HttpResponse
-    +repository_details(request, pk) : HttpResponse
-    +edit_repository(request, pk) : HttpResponse
-    +create_repository(request) : HttpResponse
+    +list_repositories(request, official=false) : HttpResponse
+    +repository_details(request, pk, official=false) : HttpResponse
+    +edit_repository(request, pk, official=false) : HttpResponse
+    +create_repository(request, official=false) : HttpResponse
+    +delete_official_repository(request, pk) : HttpResponse
+    -_manageable_repositories(user, official) : QuerySet
+    -_repository_urls(official) : dict
   }
 }
 
@@ -170,7 +174,9 @@ RepositoryViews ..> ExploreFilterForm
 RepositoryViews ..> Repository : reads owner pages and public search
 RepositoryViews ..> User : owner from request.user
 note bottom of Repository
-  Unique (owner, name), enforced by the database.
+  Ordinary repositories: unique (owner, name) where is_official = false.
+  Official repositories: globally unique name where is_official = true.
+  Both constraints are enforced by the database; the two namespaces are independent.
   Name: lowercase letters/digits with single dot, underscore or hyphen separators.
   Ordinary full name is owner.username/name; official full name is name only.
   Official repositories display Docker Official Image, taking precedence over the owner badge.
@@ -181,7 +187,7 @@ note bottom of Repository
 end note
 note bottom of RepositoryForm
   Fields: name, description, visibility. Owner is not editable.
-  Checks duplicate names for the supplied user.
+  Checks ordinary duplicate names for the supplied user, or global official duplicates when official = true.
   Description is optional; initial visibility is private.
   Name input has a my-image placeholder; the page explains the automatic username prefix.
 end note
@@ -194,7 +200,9 @@ note bottom of RepositoryViews
   Both public and private repositories are included; other owners' repositories are excluded.
   The list is restricted to ordinary authenticated users and uses the shared layout.
   The list links to GET /repositories/<pk>/ for repository details.
-  Details show full name, description and visibility, with a link back to the list.
+  Ordinary list/details accept GET only; unsupported methods return 405.
+  Details show full name, badge if assigned, description and visibility, Edit settings and a link back to the list.
+  Empty descriptions display No description.; details display success messages after saving edits.
   Details require an ordinary authenticated owner; missing or other owners' repositories return 404.
   Administrators receive 403 and the required password-change middleware still applies.
   GET/POST /repositories/<pk>/edit/ edits description and visibility of the owner's repository.
@@ -229,8 +237,29 @@ note bottom of RepositoryViews
   Empty descriptions display No description.; values are HTML-escaped by Django templates.
   Public details link back to Explore and contain no edit controls. Unsupported methods return 405.
   The required password-change middleware still applies to public detail requests from locked accounts.
-  Creating/managing official repositories and administrator badge assignment remain separate issues.
-  Deletion, tags, stars and docker push are separate issues; no tag or star values are fabricated.
+  Administrators have an Official repositories navigation link to /repositories/official/.
+  Official routes reuse list/create/details/edit functions via a trusted URL kwarg official = true.
+  Shared helpers check role and select manageable repositories, and provide template URL names.
+  Ordinary mode requires a non-staff, non-superuser owner and excludes official repositories.
+  Official mode permits every staff user or superuser to manage every official repository, including private ones.
+  Anonymous visitors go to login; ordinary users get 403 on official management routes.
+  Wrong-type and missing ids return 404 for authorized roles; password-change middleware still applies.
+  GET /repositories/official/ lists all official repositories by name, with badge and visibility.
+  Empty official list displays There are no official repositories yet. and a creation link.
+  GET/POST /repositories/official/new/ uses RepositoryForm(user, official=true).
+  Only name, description and visibility are editable; creator and is_official = true are set on the server.
+  Names have no user prefix and display Docker Official Image. Duplicate official names show form errors.
+  Successful official creation redirects to official details with a success message.
+  GET /repositories/official/<pk>/ shows details with Edit settings, Delete repository and a list link.
+  GET/POST /repositories/official/<pk>/edit/ uses the shared settings form; name, owner and type cannot change.
+  Successful edits redirect to official details, showing saved description, visibility and a success message.
+  GET /repositories/official/<pk>/delete/ only displays confirmation and a Cancel link; it deletes nothing.
+  POST to that URL deletes the selected official repository and redirects to the official list with confirmation.
+  Create/edit/delete POSTs require CSRF tokens. Read-only routes are GET-only; mutation routes accept GET/POST.
+  Unsupported methods return 405. Cancel links navigate without modifying data.
+  Public official repositories appear in Explore and its official filter; private ones remain hidden there.
+  Administrator publisher-badge assignment remains a separate issue.
+  Ordinary repository deletion, tags, stars and docker push are separate issues; no tag or star values are fabricated.
 end note
 note bottom of UserProfile
   Deleting a user also deletes its profile.
