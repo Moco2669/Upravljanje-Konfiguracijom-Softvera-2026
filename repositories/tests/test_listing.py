@@ -103,5 +103,7 @@ class RepositoryListTests(TestCase):
     def test_navigation_and_create_page_link_to_list(self):
         for url in (reverse("accounts:home"), reverse("repositories:create")):
             with self.subTest(url=url):
-                self.assertContains(self.client.get(url), self.url)
-        self.assertNotContains(Client().get(reverse("accounts:login")), self.url)
+                self.assertContains(self.client.get(url), f'href="{self.url}"')
+        self.assertNotContains(
+            Client().get(reverse("accounts:login")), f'href="{self.url}"'
+        )

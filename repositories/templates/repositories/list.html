@@ -1,19 +1,23 @@
 {% extends "base.html" %}
 
-{% block title %}My repositories{% endblock %}
+{% block title %}{% if official %}Official repositories{% else %}My repositories{% endif %}{% endblock %}
 
 {% block content %}
-  <h1>My repositories</h1>
-  <p><a class="button" href="{% url 'repositories:create' %}">Create repository</a></p>
+  <h1>{% if official %}Official repositories{% else %}My repositories{% endif %}</h1>
+  {% for message in messages %}
+    <p class="success-message" role="status">{{ message }}</p>
+  {% endfor %}
+  <p><a class="button" href="{% url urls.create %}">Create repository</a></p>
   <ul class="repository-list">
     {% for repository in repositories %}
       <li>
-        <strong><a href="{% url 'repositories:details' repository.pk %}">{{ repository }}</a></strong>
+        <strong><a href="{% url urls.details repository.pk %}">{{ repository }}</a></strong>
+        {% if repository.badge %}<span class="repository-badge">{{ repository.badge }}</span>{% endif %}
         <span class="muted">{{ repository.get_visibility_display }}</span>
         <p>{{ repository.description|default:"No description." }}</p>
       </li>
     {% empty %}
-      <li>You have no repositories yet.</li>
+      <li>{% if official %}There are no official repositories yet.{% else %}You have no repositories yet.{% endif %}</li>
     {% endfor %}
   </ul>
 {% endblock %}

@@ -23,6 +23,7 @@ class Repository(models.Model):
         ],
     )
     description = models.CharField(max_length=255, blank=True)
+    is_official = models.BooleanField(default=False)
     visibility = models.CharField(
         max_length=7,
         choices=Visibility.choices,
@@ -33,9 +34,24 @@ class Repository(models.Model):
         constraints = [
             models.UniqueConstraint(
                 fields=["owner", "name"],
+                condition=models.Q(is_official=False),
                 name="unique_repository_name_per_owner",
-            )
+            ),
+            models.UniqueConstraint(
+                fields=["name"],
+                condition=models.Q(is_official=True),
+                name="unique_official_repository_name",
+            ),
         ]
 
     def __str__(self):
+        if self.is_official:
+            return self.name
         return f"{self.owner.username}/{self.name}"
+
+    @property
+    def badge(self):
+        if self.is_official:
+            return "Docker Official Image"
+        profile = getattr(self.owner, "profile", None)
+        return profile.get_publisher_badge_display() if profile else ""

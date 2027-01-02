@@ -10,5 +10,5 @@
     {{ form.as_p }}
     <button type="submit">Save changes</button>
   </form>
-  <p><a href="{% url 'repositories:details' repository.pk %}">Cancel</a></p>
+  <p><a href="{% url urls.details repository.pk %}">Cancel</a></p>
 {% endblock %}

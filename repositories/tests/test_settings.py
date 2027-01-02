@@ -27,18 +27,21 @@ class RepositorySettingsTests(TestCase):
         }
 
     def test_owner_sees_current_settings_and_only_editable_fields(self):
-        response = self.client.get(self.url)
-        self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, "repositories/edit.html")
-        self.assertContains(response, "/static/css/app.css")
-        self.assertContains(response, "csrfmiddlewaretoken")
-        self.assertContains(response, "alice/my-image")
-        self.assertContains(response, "Original description.")
-        self.assertContains(response, self.details_url)
-        form = response.context["form"]
-        self.assertIsInstance(form, RepositorySettingsForm)
-        self.assertEqual(tuple(form.fields), ("description", "visibility"))
-        self.assertEqual(form["visibility"].value(), Repository.Visibility.PRIVATE)
+        for visibility in Repository.Visibility.values:
+            with self.subTest(visibility=visibility):
+                Repository.objects.filter(pk=self.repository.pk).update(visibility=visibility)
+                response = self.client.get(self.url)
+                self.assertEqual(response.status_code, 200)
+                self.assertTemplateUsed(response, "repositories/edit.html")
+                self.assertContains(response, "/static/css/app.css")
+                self.assertContains(response, "csrfmiddlewaretoken")
+                self.assertContains(response, "alice/my-image")
+                self.assertContains(response, "Original description.")
+                self.assertContains(response, self.details_url)
+                form = response.context["form"]
+                self.assertIsInstance(form, RepositorySettingsForm)
+                self.assertEqual(tuple(form.fields), ("description", "visibility"))
+                self.assertEqual(form["visibility"].value(), visibility)
 
     def test_owner_can_update_description_and_visibility_in_both_directions(self):
         for visibility in Repository.Visibility.values:
@@ -52,6 +55,8 @@ class RepositorySettingsTests(TestCase):
                 self.assertEqual(self.repository.visibility, visibility)
                 self.assertContains(response, 'Repository &quot;alice/my-image&quot; updated.')
                 self.assertContains(response, 'class="success-message"')
+                self.assertContains(response, self.data["description"])
+                self.assertContains(response, f"<strong>Visibility:</strong> {visibility.title()}", html=True)
 
     def test_extra_post_fields_cannot_change_name_or_owner(self):
         response = self.client.post(

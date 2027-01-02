@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}{{ repository }}{% endblock %}
+
+{% block content %}
+  <h1>{{ repository }}</h1>
+  {% if repository.badge %}
+    <p class="repository-badge">{{ repository.badge }}</p>
+  {% endif %}
+  <p><strong>Visibility:</strong> {{ repository.get_visibility_display }}</p>
+  <p><strong>Description:</strong> {{ repository.description|default:"No description." }}</p>
+  <p><a href="{% url 'repositories:explore' %}">Explore</a></p>
+{% endblock %}
