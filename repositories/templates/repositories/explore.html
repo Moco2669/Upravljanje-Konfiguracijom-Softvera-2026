@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Explore{% endblock %}
+
+{% block content %}
+  <h1>Explore</h1>
+  <form method="get">
+    <p>
+      <label for="search">Search public repositories</label>
+      <input id="search" type="search" name="q" value="{{ query }}" placeholder="Name or description">
+    </p>
+    <div class="search-actions">
+      <button type="submit">Search</button>
+      {% if query %}
+        <a href="{% url 'repositories:explore' %}">Clear</a>
+      {% endif %}
+    </div>
+  </form>
+  {% if query %}
+    <p>Results for <strong>{{ query }}</strong>, sorted by relevance.</p>
+  {% endif %}
+  {% with count=repositories|length %}
+    <p class="muted">{{ count }} public {{ count|pluralize:"repository,repositories" }}.</p>
+  {% endwith %}
+  <ul class="repository-list">
+    {% for repository in repositories %}
+      <li>
+        <strong>{{ repository }}</strong>
+        <p class="muted">{{ repository.description|default:"No description." }}</p>
+      </li>
+    {% empty %}
+      <li>No public repositories found.</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

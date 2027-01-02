@@ -71,6 +71,7 @@ package "Repositories" {
   }
 
   class "repositories.views" as RepositoryViews <<module>> {
+    +explore(request) : HttpResponse
     +list_repositories(request) : HttpResponse
     +repository_details(request, pk) : HttpResponse
     +edit_repository(request, pk) : HttpResponse
@@ -148,7 +149,7 @@ RepositoryForm ..> Repository : validates and creates
 RepositorySettingsForm ..> Repository : updates description and visibility
 RepositoryViews ..> RepositoryForm
 RepositoryViews ..> RepositorySettingsForm
-RepositoryViews ..> Repository : reads own list and details
+RepositoryViews ..> Repository : reads owner pages and public search
 RepositoryViews ..> User : owner from request.user
 note bottom of Repository
   Unique (owner, name), enforced by the database.
@@ -178,6 +179,23 @@ note bottom of RepositoryViews
   Name and owner are not editable form fields; extra POST fields cannot change them.
   Invalid settings leave the database unchanged. Successful edits redirect to details with a success message.
   Edit uses the same owner and role restrictions and password-change gate as details.
+  GET /repositories/explore/ is available to anonymous visitors and signed-in users of every role.
+  It uses the shared layout and is linked from the navigation for all visitors.
+  The site-wide required password-change middleware still redirects locked accounts.
+  Search takes the q query parameter, trims surrounding whitespace, and ignores case.
+  Only public repositories are queried, including when the requester owns a private match.
+  Nonempty q matches name or description as one substring, not separate search terms.
+  Relevance: exact name, name prefix, other name substring, description-only match.
+  Ties are sorted by name, owner username, then primary key.
+  Empty or whitespace-only q lists all public repositories in that alphabetical order.
+  The page preserves the trimmed query and displays full names and descriptions.
+  It shows the number of matching public repositories (including zero), with singular/plural wording.
+  Descriptions use the shared muted text style; names remain emphasized.
+  Empty descriptions display No description.; no matches display No public repositories found.
+  The Clear link is shown only for a nonempty trimmed query and removes the query.
+  Search controls are spaced apart. Unsupported methods return 405 without modifying data.
+  Search uses no login redirect; owner-only pages keep their existing access restrictions.
+  Public details and badge filters are a separate issue; search results have no detail links yet.
   Official repositories, deletion, tags and docker push are separate issues.
 end note
 note bottom of UserProfile
