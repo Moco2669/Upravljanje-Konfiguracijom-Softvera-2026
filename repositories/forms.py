@@ -1,5 +1,7 @@
 from django import forms
 
+from accounts.models import UserProfile
+
 from .models import Repository
 
 
@@ -26,3 +28,14 @@ class RepositorySettingsForm(forms.ModelForm):
     class Meta:
         model = Repository
         fields = ("description", "visibility")
+
+
+class ExploreFilterForm(forms.Form):
+    badge = forms.ChoiceField(
+        required=False,
+        choices=[
+            ("", "All badges"),
+            ("official", "Docker Official Image"),
+            *UserProfile.PublisherBadge.choices,
+        ],
+    )
