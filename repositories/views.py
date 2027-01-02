@@ -1,7 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_http_methods
 
 from .forms import RepositoryForm
@@ -20,6 +20,18 @@ def list_repositories(request):
         .order_by("name")
     )
     return render(request, "repositories/list.html", {"repositories": repositories})
+
+
+@login_required
+@require_GET
+def repository_details(request, pk):
+    if request.user.is_staff or request.user.is_superuser:
+        raise PermissionDenied
+
+    repository = get_object_or_404(
+        Repository.objects.select_related("owner"), pk=pk, owner=request.user
+    )
+    return render(request, "repositories/details.html", {"repository": repository})
 
 
 @login_required

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block title %}{{ repository }}{% endblock %}
+
+{% block content %}
+  <h1>{{ repository }}</h1>
+  <p><strong>Visibility:</strong> {{ repository.get_visibility_display }}</p>
+  <p><strong>Description:</strong> {{ repository.description|default:"No description." }}</p>
+  <p><a href="{% url 'repositories:list' %}">My repositories</a></p>
+{% endblock %}

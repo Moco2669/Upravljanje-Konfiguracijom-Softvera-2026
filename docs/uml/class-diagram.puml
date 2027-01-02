@@ -65,6 +65,7 @@ package "Repositories" {
 
   class "repositories.views" as RepositoryViews <<module>> {
     +list_repositories(request) : HttpResponse
+    +repository_details(request, pk) : HttpResponse
     +create_repository(request) : HttpResponse
   }
 }
@@ -136,6 +137,7 @@ AppConfig <|-- RepositoriesConfig
 ModelForm <|-- RepositoryForm
 RepositoryForm ..> Repository : validates and creates
 RepositoryViews ..> RepositoryForm
+RepositoryViews ..> Repository : reads own list and details
 RepositoryViews ..> User : owner from request.user
 note bottom of Repository
   Unique (owner, name), enforced by the database.
@@ -157,7 +159,11 @@ note bottom of RepositoryViews
   GET /repositories/ lists only request.user's repositories, sorted by name.
   Both public and private repositories are included; other owners' repositories are excluded.
   The list is restricted to ordinary authenticated users and uses the shared layout.
-  Details, official repositories, tags and docker push are separate issues.
+  The list links to GET /repositories/<pk>/ for repository details.
+  Details show full name, description and visibility, with a link back to the list.
+  Details require an ordinary authenticated owner; missing or other owners' repositories return 404.
+  Administrators receive 403 and the required password-change middleware still applies.
+  Official repositories, editing, deletion, tags and docker push are separate issues.
 end note
 note bottom of UserProfile
   Deleting a user also deletes its profile.
