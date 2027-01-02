@@ -7,4 +7,5 @@ app_name = "repositories"
 urlpatterns = [
     path("", views.list_repositories, name="list"),
     path("new/", views.create_repository, name="create"),
+    path("<int:pk>/", views.repository_details, name="details"),
 ]
